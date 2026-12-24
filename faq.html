@@ -21,7 +21,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>document.documentElement.classList.add('js');</script>
   <script src="assets/js/config.js" defer></script>
@@ -250,7 +250,14 @@
         <div class="section__head reveal">
           <span class="eyebrow">Before you report</span>
           <h2>The basics.</h2>
+          <p class="lead">Search every question on this page, or browse by topic below.</p>
         </div>
+
+        <div class="faq-search reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="search" data-faq-search placeholder="Search questions, e.g. fees, crypto, privacy…" aria-label="Search frequently asked questions">
+        </div>
+        <p class="faq-empty" data-faq-empty>No questions match your search. Try a different word, or <a href="contact.html">contact us</a> and we will help.</p>
 
         <div class="faq" data-faq-group>
           <details class="faq-item">

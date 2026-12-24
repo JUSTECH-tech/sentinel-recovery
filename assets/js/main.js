@@ -415,6 +415,161 @@
     }
   }
 
+  /* ---------- Back to top ---------- */
+  function initBackToTop() {
+    if ($(".back-to-top")) return;
+    var btn = document.createElement("button");
+    btn.className = "back-to-top";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Back to top");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+    document.body.appendChild(btn);
+
+    function update() {
+      btn.classList.toggle("is-visible", window.scrollY > 600);
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+    btn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
+
+  /* ---------- Local storage notice ---------- */
+  function initStorageNotice() {
+    if ($(".storage-notice")) return;
+    var path = window.location.pathname.toLowerCase();
+    var onReport = path.indexOf("report") !== -1;
+    var seen = false;
+    try { seen = localStorage.getItem("sr_storage_notice") === "1"; } catch (e) {}
+    if (!onReport || seen) return;
+
+    var box = document.createElement("div");
+    box.className = "storage-notice is-visible";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Privacy notice");
+    box.innerHTML =
+      '<p><strong>Local draft saving.</strong> This report form saves a draft on this device so you do not lose your progress. Nothing is sent until you submit. See our <a href="privacy.html">Privacy Policy</a>.</p>' +
+      '<div class="storage-notice__actions">' +
+        '<button type="button" class="btn btn--primary btn--small" data-storage-ok>OK</button>' +
+        '<button type="button" class="btn btn--secondary btn--small" data-storage-dismiss>Dismiss</button>' +
+      '</div>';
+    document.body.appendChild(box);
+
+    function close(save) {
+      if (save) { try { localStorage.setItem("sr_storage_notice", "1"); } catch (e) {} }
+      box.remove();
+    }
+    box.querySelector("[data-storage-ok]").addEventListener("click", function () { close(true); });
+    box.querySelector("[data-storage-dismiss]").addEventListener("click", function () { close(true); });
+  }
+
+  /* ---------- FAQ search ---------- */
+  function initFaqSearch() {
+    var input = $("[data-faq-search]");
+    if (!input) return;
+    var scope = $("main") || document;
+    var items = $$("details", scope);
+    var groups = $$("[data-faq-group]", scope);
+    var empty = $("[data-faq-empty]");
+
+    function run() {
+      var q = input.value.trim().toLowerCase();
+      var visible = 0;
+      items.forEach(function (item) {
+        var haystack = item.textContent.toLowerCase();
+        var match = !q || haystack.indexOf(q) !== -1;
+        item.classList.toggle("is-hidden-by-filter", !match);
+        if (match) visible += 1;
+      });
+      groups.forEach(function (group) {
+        var hasVisible = $$("details:not(.is-hidden-by-filter)", group).length > 0;
+        var section = q ? group.closest("section") : null;
+        group.classList.toggle("is-hidden-by-filter", !hasVisible);
+        if (section) { section.classList.toggle("is-hidden-by-filter", !hasVisible); }
+      });
+      if (empty) empty.classList.toggle("is-visible", visible === 0);
+    }
+    input.addEventListener("input", run);
+  }
+
+  /* ---------- Case study filters ---------- */
+  function initCaseFilters() {
+    var bar = $("[data-case-filters]");
+    if (!bar) return;
+    var buttons = $$("[data-filter]", bar);
+    var cards = $$("[data-case-category]");
+
+    function apply(filter) {
+      buttons.forEach(function (btn) {
+        var active = btn.getAttribute("data-filter") === filter;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      cards.forEach(function (card) {
+        var cat = card.getAttribute("data-case-category");
+        var show = filter === "all" || cat === filter;
+        card.classList.toggle("is-hidden-by-filter", !show);
+      });
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () { apply(btn.getAttribute("data-filter")); });
+    });
+  }
+
+  /* ---------- Animated counters ---------- */
+  function initCounters() {
+    var counters = $$("[data-count]");
+    if (!counters.length) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function animate(el) {
+      var target = parseFloat(el.getAttribute("data-count"));
+      var suffix = el.getAttribute("data-suffix") || "";
+      var prefix = el.getAttribute("data-prefix") || "";
+      var decimals = String(el.getAttribute("data-count")).indexOf(".") !== -1 ? 1 : 0;
+      if (reduce || !isFinite(target)) { el.textContent = prefix + target + suffix; return; }
+      var start = 0;
+      var duration = 1400;
+      var startTime = null;
+      function step(ts) {
+        if (!startTime) startTime = ts;
+        var p = Math.min((ts - startTime) / duration, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        var value = start + (target - start) * eased;
+        el.textContent = prefix + value.toFixed(decimals) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    if (!("IntersectionObserver" in window)) {
+      counters.forEach(animate);
+      return;
+    }
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          animate(entry.target);
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach(function (el) { obs.observe(el); });
+  }
+
+  /* ---------- Mobile sticky report CTA ---------- */
+  function initMobileCta() {
+    var path = window.location.pathname.toLowerCase();
+    if (path.indexOf("report") !== -1) return;
+    if ($(".mobile-cta")) return;
+    var bar = document.createElement("div");
+    bar.className = "mobile-cta";
+    bar.innerHTML = '<a class="btn btn--primary" href="report.html">Report a scam — free assessment</a>';
+    document.body.appendChild(bar);
+  }
+
   /* ---------- Init ---------- */
   hydrateConfig();
   initHeader();
@@ -426,4 +581,10 @@
   initStatusForm();
   initCopyButtons();
   initPrintExpansion();
+  initBackToTop();
+  initStorageNotice();
+  initFaqSearch();
+  initCaseFilters();
+  initCounters();
+  initMobileCta();
 })();

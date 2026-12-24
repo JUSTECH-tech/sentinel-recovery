@@ -21,7 +21,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>document.documentElement.classList.add('js');</script>
   <script src="assets/js/config.js" defer></script>
@@ -154,8 +154,16 @@
           <p>Each one follows the same structure: what happened, what we found, what we did, and what actually came back.</p>
         </div>
 
+        <div class="filter-bar reveal" data-case-filters aria-label="Filter case studies">
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All cases</button>
+          <button type="button" class="filter-btn" data-filter="crypto" aria-pressed="false">Crypto fraud</button>
+          <button type="button" class="filter-btn" data-filter="bank" aria-pressed="false">Bank &amp; business fraud</button>
+          <button type="button" class="filter-btn" data-filter="investment" aria-pressed="false">Investment fraud</button>
+          <button type="button" class="filter-btn" data-filter="romance" aria-pressed="false">Romance scams</button>
+        </div>
+
         <div class="grid grid--2">
-          <article class="case-study reveal">
+          <article class="case-study reveal" data-case-category="crypto">
             <div class="case-study__head">
               <span class="case-study__tag">Crypto fraud</span>
               <span class="case-study__meta">Reported 9 days after the final transfer</span>
@@ -186,7 +194,7 @@
             </div>
           </article>
 
-          <article class="case-study reveal">
+          <article class="case-study reveal" data-case-category="bank">
             <div class="case-study__head">
               <span class="case-study__tag">Business fraud</span>
               <span class="case-study__meta">Reported 36 hours after the payment</span>
@@ -217,7 +225,7 @@
             </div>
           </article>
 
-          <article class="case-study reveal">
+          <article class="case-study reveal" data-case-category="investment">
             <div class="case-study__head">
               <span class="case-study__tag">Investment fraud</span>
               <span class="case-study__meta">Reported 14 months after the first payment</span>
@@ -248,7 +256,7 @@
             </div>
           </article>
 
-          <article class="case-study reveal">
+          <article class="case-study reveal" data-case-category="romance">
             <div class="case-study__head">
               <span class="case-study__tag">Romance scam</span>
               <span class="case-study__meta">Reported 5 weeks after the first transfer</span>
