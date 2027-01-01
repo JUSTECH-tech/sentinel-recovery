@@ -32,7 +32,7 @@ Supporting files:
 ```
 assets/
   css/styles.css        Design system + all page styles
-  js/config.js          Brand, contact details and form endpoints (edit this)
+  js/config.js          Brand and contact details (edit this)
   js/main.js            Shared behaviour: nav, reveals, FAQ, contact/status forms
   js/report.js          Report wizard: validation, drafts, review, success flow
   img/                  Logos, favicon, app icons, Open Graph image
@@ -62,7 +62,7 @@ python -m http.server 8080
 
 Then visit `http://localhost:8080`.
 
-> A local server is recommended because `fetch()` and some browser security features
+> A local server is recommended because some browser security features
 > behave differently on `file://` URLs.
 
 ---
