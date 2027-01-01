@@ -363,6 +363,10 @@ async function handle(req, res) {
     return sendJson(res, 200, { ok: true, service: 'sentinel-recovery-intake', time: now() }, req);
   }
 
+  if (route === '/' && method === 'GET') {
+    return send(res, 302, '', { Location: '/admin' }, req);
+  }
+
   /* --- Public: scam report --- */
   if (route === '/api/reports' && method === 'POST') {
     if (rateLimited('report:' + clientIp(req), 6, 10 * 60 * 1000)) {
