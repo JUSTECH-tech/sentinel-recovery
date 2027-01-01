@@ -261,26 +261,9 @@
 
       if (button) { button.disabled = true; }
 
-      if (cfg.contactEndpoint) {
-        fetch(cfg.contactEndpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: name, email: email, topic: topic, message: message })
-        }).then(function (response) {
-          if (!response.ok) { throw new Error("Request failed"); }
-          form.reset();
-          setStatus(form, "success", "Thank you — your message has been received. We reply within " + text(cfg.responseTime, "one business day") + ".");
-        }).catch(function () {
-          window.location.href = target;
-          setStatus(form, "success", "Your email app should open with your message ready to send. If it does not, email us directly at " + address + ".");
-        }).then(function () {
-          if (button) { button.disabled = false; }
-        });
-      } else {
-        window.location.href = target;
-        setStatus(form, "success", "Your email app should open with your message ready to send. If it does not, email us directly at <a href=\"mailto:" + address + "\">" + address + "</a>.");
-        if (button) { button.disabled = false; }
-      }
+      window.location.href = target;
+      setStatus(form, "success", "Your email app should open with your message ready to send. If it does not, email us directly at <a href=\"mailto:" + address + "\">" + address + "</a>.");
+      if (button) { button.disabled = false; }
     });
   }
 
@@ -321,36 +304,9 @@
 
       if (button) { button.disabled = true; }
 
-      if (cfg.statusEndpoint) {
-        fetch(cfg.statusEndpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ caseId: caseId, email: email })
-        }).then(function (response) {
-          return response.json().catch(function () { return {}; }).then(function (payload) {
-            if (!response.ok) { throw new Error("Request failed"); }
-            return payload;
-          });
-        }).then(function () {
-          if (result) {
-            result.hidden = false;
-            result.innerHTML =
-              "<h3>Request received</h3>" +
-              "<p>Thanks. We have recorded your request for <strong>" + escapeHtml(caseId) + "</strong>. Case updates are only sent to the email address on file, so please check the inbox you used.</p>" +
-              "<p>If the reference and email address match our records, a team member will respond. We will never ask you for passwords, one-time codes or payments.</p>";
-          }
-          form.reset();
-        }).catch(function () {
-          showReady();
-          window.location.href = target;
-        }).then(function () {
-          if (button) { button.disabled = false; }
-        });
-      } else {
-        showReady();
-        window.location.href = target;
-        if (button) { button.disabled = false; }
-      }
+      showReady();
+      window.location.href = target;
+      if (button) { button.disabled = false; }
     });
   }
 

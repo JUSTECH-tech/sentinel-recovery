@@ -33,8 +33,7 @@
     fileInput: form.querySelector("[data-file-input]"),
     dropzone: form.querySelector("[data-dropzone]"),
     fileList: form.querySelector("[data-file-list]"),
-    fileNote: form.querySelector("[data-file-note]"),
-    errorBox: form.querySelector("[data-report-error]")
+    fileNote: form.querySelector("[data-file-note]")
   };
 
   /* ---------- Helpers ---------- */
@@ -474,7 +473,7 @@
     } catch (error) { /* no-op */ }
   }
 
-  function showSuccess(caseId, data, received) {
+  function showSuccess(caseId, data) {
     if (!successPanel) { return; }
 
     form.hidden = true;
@@ -492,7 +491,7 @@
     var next = successPanel.querySelector("[data-success-next]");
 
     lastSummary = buildSummaryText(caseId, data);
-    saveCaseRecord(caseId, received ? "received" : "prepared");
+    saveCaseRecord(caseId, "prepared");
 
     var address = text(cfg.casesEmail, text(cfg.email, "cases@sentineltrecovery.com"));
     var subject = "Scam report — " + caseId;
@@ -503,37 +502,21 @@
 
     if (emailLink) {
       emailLink.href = "mailto:" + address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(mailBody);
-      emailLink.hidden = !!received;
+      emailLink.hidden = false;
     }
 
-    if (received) {
-      if (title) { title.textContent = "Report received"; }
-      if (lead) {
-        lead.textContent = "Thank you. Your report is with our case team. We will confirm receipt by email within " + text(cfg.responseTime, "one business day") + ".";
-      }
-      if (next) {
-        next.innerHTML =
-          "<h3>What happens next</h3>" +
-          "<ol>" +
-          "<li>You will receive an email confirming we have your report.</li>" +
-          "<li>A case manager reviews the details and checks what routes may be available.</li>" +
-          "<li>We contact you with an honest assessment — including if recovery is unlikely.</li>" +
-          "</ol>";
-      }
-    } else {
-      if (title) { title.textContent = "One last step: send your report"; }
-      if (lead) {
-        lead.textContent = "Your report is ready. Open your email app to send it to our case team, then attach any evidence files you have.";
-      }
-      if (next) {
-        next.innerHTML =
-          "<h3>What happens next</h3>" +
-          "<ol>" +
-          "<li>Send the pre-filled email to <strong>" + escapeHtml(address) + "</strong>.</li>" +
-          "<li>Attach any screenshots, receipts or messages you have.</li>" +
-          "<li>We confirm receipt within " + escapeHtml(text(cfg.responseTime, "one business day")) + " and arrange a call if appropriate.</li>" +
-          "</ol>";
-      }
+    if (title) { title.textContent = "One last step: send your report"; }
+    if (lead) {
+      lead.textContent = "Your report is ready. Open your email app to send it to our case team, then attach any evidence files you have.";
+    }
+    if (next) {
+      next.innerHTML =
+        "<h3>What happens next</h3>" +
+        "<ol>" +
+        "<li>Send the pre-filled email to <strong>" + escapeHtml(address) + "</strong>.</li>" +
+        "<li>Attach any screenshots, receipts or messages you have.</li>" +
+        "<li>We confirm receipt within " + escapeHtml(text(cfg.responseTime, "one business day")) + " and arrange a call if appropriate.</li>" +
+        "</ol>";
     }
 
     var download = successPanel.querySelector("[data-download]");
@@ -563,54 +546,11 @@
     var button = els.submit;
     if (button) { button.disabled = true; button.textContent = "Preparing your report…"; }
 
-    if (els.errorBox) { els.errorBox.hidden = true; }
-
-    if (cfg.formEndpoint) {
-      var payload = new FormData();
-      Object.keys(data).forEach(function (key) {
-        if (Array.isArray(data[key])) {
-          data[key].forEach(function (value) { payload.append(key, value); });
-        } else {
-          payload.append(key, data[key]);
-        }
-      });
-      payload.append("caseId", caseId);
-      payload.append("submittedAt", new Date().toISOString());
-      files.forEach(function (file) { payload.append("evidence", file, file.name); });
-
-      fetch(cfg.formEndpoint, { method: "POST", body: payload })
-        .then(function (response) {
-          return response.json().catch(function () { return {}; }).then(function (result) {
-            if (!response.ok) {
-              var message = result.error || (result.errors && result.errors.join(" ")) || "Submission failed";
-              throw new Error(message);
-            }
-            return result;
-          });
-        })
-        .then(function (result) {
-          clearDraft();
-          showSuccess(result.caseId || caseId, data, true);
-        })
-        .catch(function (error) {
-          if (els.errorBox) {
-            els.errorBox.hidden = false;
-            var reason = error && error.message ? " (" + error.message + ")" : "";
-            els.errorBox.textContent = "We could not submit automatically" + reason + ". Your report is ready to send by email. Nothing has been lost.";
-          }
-          clearDraft();
-          showSuccess(caseId, data, false);
-        })
-        .then(function () {
-          if (button) { button.disabled = false; button.textContent = "Submit report"; }
-        });
-    } else {
-      window.setTimeout(function () {
-        clearDraft();
-        showSuccess(caseId, data, false);
-        if (button) { button.disabled = false; button.textContent = "Submit report"; }
-      }, 550);
-    }
+    window.setTimeout(function () {
+      clearDraft();
+      showSuccess(caseId, data);
+      if (button) { button.disabled = false; button.textContent = "Submit report"; }
+    }, 550);
   }
 
   /* ---------- Init ---------- */
